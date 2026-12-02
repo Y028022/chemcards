@@ -1,0 +1,16 @@
+{
+  "name": "化工原理英语复习卡",
+  "short_name": "化工英语卡",
+  "description": "化工原理英语考试复习卡片：术语、概念、公式、简答、易错点，中英对照抽卡复习。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FDF6E3",
+  "theme_color": "#FDF6E3",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
