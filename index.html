@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<!--
+  化工原理英语复习卡 (ChemCards)
+  ==============================
+  ⛔ 维护红线(为了保持 file:// 双击即用 + 零依赖离线分享, 请勿破坏):
+     1. 禁用 fetch() 加载数据 —— file:// 下会被 CORS 拦截。数据一律用 <script> 标签挂到 window。
+     2. 禁用 <script type="module"> 与任何 ES module —— 同上原因。
+     3. 禁用 CDN / 外链字体 / 外部图片 / 外部库 —— 必须完全离线可用。
+  详细维护说明见: 维护指南.md
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FDF6E3">
+<title>化工原理英语复习卡</title>
+<meta name="description" content="化工原理英语考试复习卡片：术语、概念、公式、简答、易错点，中英对照抽卡复习，支持收藏与离线使用。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/icons/icon-512.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 背景装饰气泡 -->
+<div class="bubbles" id="bubbles" aria-hidden="true">
+  <span class="bub b1"></span><span class="bub b2"></span><span class="bub b3"></span>
+  <span class="bub b4"></span><span class="bub b5"></span><span class="bub b6"></span>
+  <span class="bub b7"></span><span class="bub b8"></span>
+</div>
+
+<!-- 顶栏 -->
+<header class="topbar">
+  <button class="brand" id="brandBtn" title="回到开始界面" aria-label="回到开始界面">
+    <span class="brand-emoji">🧪</span>
+    <span class="brand-text">化工原理英语复习卡</span>
+  </button>
+  <div class="top-center">
+    <div class="goal-pill" id="goalPill" title="今日目标进度" tabindex="0">
+      <span class="goal-ring" id="goalRing" aria-hidden="true"></span>
+      <span class="goal-text" id="goalText">今日 0 / 20</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="topbtn" id="favBtn" title="收藏夹 (S)"><span class="tb-emoji">⭐</span><span class="tb-count" id="favCount">0</span></button>
+    <button class="topbtn" id="statsBtn" title="学习统计"><span class="tb-emoji">📊</span></button>
+    <button class="topbtn" id="settingsBtn" title="设置"><span class="tb-emoji">⚙️</span></button>
+    <button class="topbtn" id="helpBtn" title="帮助 (?)"><span class="tb-emoji">❓</span></button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- 左侧筛选面板 -->
+  <aside class="sidepanel" id="sidePanel">
+    <button class="panel-toggle" id="panelToggle">🎛️ 收起筛选设置 ▾</button>
+    <div class="panel-scroll">
+      <div class="panel-group">
+        <div class="panel-title">📚 章节 <button class="mini-btn" id="chAllBtn">全选</button></div>
+        <div class="chip-row" id="chapterChips"></div>
+      </div>
+      <div class="panel-group">
+        <div class="panel-title">🏷️ 卡片类型 <button class="mini-btn" id="catAllBtn">全选</button></div>
+        <div class="chip-row" id="categoryChips"></div>
+      </div>
+      <div class="panel-group">
+        <div class="panel-title">🎯 范围</div>
+        <label class="switch-row"><input type="checkbox" id="favOnlyToggle"><span class="switch-label">仅收藏 ⭐</span></label>
+        <label class="switch-row"><input type="checkbox" id="unmasteredToggle"><span class="switch-label">仅未掌握 🆕</span></label>
+      </div>
+      <div class="panel-group">
+        <div class="panel-title">🎴 每轮张数</div>
+        <div class="size-row" id="sessionSizeRow">
+          <button class="size-btn" data-size="10">10</button>
+          <button class="size-btn selected" data-size="20">20</button>
+          <button class="size-btn" data-size="50">50</button>
+          <button class="size-btn" data-size="0">全部</button>
+        </div>
+      </div>
+      <div class="panel-foot">
+        <div class="pool-count" id="poolCount">符合条件 0 张</div>
+        <button class="primary-btn big" id="startBtn">🎴 开始学习</button>
+        <button class="ghost-btn" id="favOnlyQuick">⭐ 只学收藏</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 主舞台 -->
+  <main class="stage" id="stage">
+
+    <div class="card-meta" id="cardMeta" hidden>
+      <span class="chip chapter-chip" id="metaChapter"></span>
+      <span class="badge cat-badge" id="metaCategory"></span>
+      <span class="meta-count" id="metaCount"></span>
+      <span class="meta-src" id="metaSource"></span>
+    </div>
+
+    <div class="card-wrap" id="cardWrap" hidden>
+      <div class="tape" id="tape" aria-hidden="true"></div>
+      <div class="card" id="card" tabindex="0" role="button" aria-label="卡片，点击翻面">
+        <div class="flip" id="flip">
+          <div class="face front" id="faceFront">
+            <div class="f-body" id="frontBody">
+              <div class="f-title" id="frontTitle"></div>
+              <div class="f-math" id="frontMath" aria-label="公式"></div>
+              <div class="f-text" id="frontText"></div>
+            </div>
+            <div class="face-hint" id="frontHint">点击卡片 / 按空格 查看中文 ↻</div>
+          </div>
+          <div class="face back" id="faceBack">
+            <div class="f-body">
+              <div class="b-title" id="backTitle"></div>
+              <div class="b-note" id="backNote"></div>
+              <div class="b-math" id="backMath" aria-label="公式"></div>
+            </div>
+            <div class="face-hint" id="backHint">点击卡片 / 按空格 返回英文 ↻</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty" id="emptyBox">
+      <div class="mascot" id="mascot">🧪</div>
+      <div class="empty-text" id="emptyText">抽一张卡开始复习吧！</div>
+      <div class="empty-sub" id="emptySub">在左侧选择章节与卡片类型，点击「开始学习」</div>
+    </div>
+
+    <div class="actionbar" id="actionBar" hidden>
+      <button class="act-btn flip-btn" id="flipBtn">🔄 <span class="flip-btn-label">显示中文</span></button>
+      <button class="act-btn know-btn" id="knowBtn">✅ 认识</button>
+      <button class="act-btn unknown-btn" id="unknownBtn">❌ 不认识</button>
+      <button class="act-btn skip-btn" id="skipBtn" title="这张稍后再看">⏭️</button>
+      <button class="act-btn fav-btn" id="cardFavBtn" title="收藏 (S)">⭐</button>
+      <button class="act-btn end-btn" id="endBtn" title="结束本轮 (Esc)">🏁</button>
+    </div>
+
+    <div class="hintline" id="hintline" hidden>空格/回车 翻面 · ← 不认识 · → 认识 · S 收藏 · Esc 结束本轮 · ? 帮助</div>
+  </main>
+</div>
+
+<!-- 收藏夹抽屉 -->
+<div class="drawer-backdrop" id="favDrawerBackdrop" hidden></div>
+<aside class="drawer" id="favDrawer" hidden>
+  <div class="drawer-head">
+    <div class="drawer-title">⭐ 收藏夹 <span class="drawer-count" id="favDrawerCount"></span></div>
+    <button class="close-btn" data-close="favDrawer">✕</button>
+  </div>
+  <div class="drawer-tools">
+    <div class="chip-row small" id="favChapterChips"></div>
+    <button class="primary-btn" id="favStudyBtn">🎴 开始学习收藏卡</button>
+  </div>
+  <div class="drawer-body" id="favList"></div>
+</aside>
+
+<!-- 统计抽屉 -->
+<div class="drawer-backdrop" id="statsDrawerBackdrop" hidden></div>
+<aside class="drawer" id="statsDrawer" hidden>
+  <div class="drawer-head">
+    <div class="drawer-title">📊 学习统计</div>
+    <button class="close-btn" data-close="statsDrawer">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="panel-group">
+      <div class="panel-title">🎯 今日目标</div>
+      <div class="goal-big">
+        <div class="goal-ring-big" id="goalRingBig"></div>
+        <div class="goal-info">
+          <div id="goalBigText">0 / 20</div>
+          <div class="goal-streak" id="goalStreak"></div>
+          <div class="goal-dots" id="goalDots"></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-group">
+      <div class="panel-title">💾 进度备份</div>
+      <div class="backup-row">
+        <button class="ghost-btn" id="exportBtn">📤 导出备份</button>
+        <button class="ghost-btn" id="importBtn">📥 导入备份</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <button class="ghost-btn danger" id="resetBtn">🗑️ 清空进度</button>
+      </div>
+      <div class="backup-hint">收藏与学习进度存在本浏览器中，建议定期导出备份；换电脑时导入即可。</div>
+    </div>
+  </div>
+</aside>
+
+<!-- 设置抽屉 -->
+<div class="drawer-backdrop" id="settingsDrawerBackdrop" hidden></div>
+<aside class="drawer" id="settingsDrawer" hidden>
+  <div class="drawer-head">
+    <div class="drawer-title">⚙️ 设置</div>
+    <button class="close-btn" data-close="settingsDrawer">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="panel-group">
+      <div class="panel-title">🎯 每日目标张数</div>
+      <div class="size-row">
+        <button class="size-btn" data-goal="10">10</button>
+        <button class="size-btn selected" data-goal="20">20</button>
+        <button class="size-btn" data-goal="50">50</button>
+        <button class="size-btn" data-goal="100">100</button>
+      </div>
+    </div>
+    <div class="panel-group">
+      <div class="panel-title">📐 公式显示</div>
+      <div class="size-row" id="formulaModeRow">
+        <button class="size-btn wide" data-mode="mathml">排版公式</button>
+        <button class="size-btn wide" data-mode="text">纯文本</button>
+      </div>
+      <div class="backup-hint">排版公式由浏览器原生 MathML 渲染；如个别公式显示异常可切换纯文本。</div>
+    </div>
+    <div class="panel-group">
+      <div class="panel-title">🎨 界面</div>
+      <label class="switch-row"><input type="checkbox" id="focusToggle"><span class="switch-label">专注模式（隐藏气泡装饰）</span></label>
+      <label class="switch-row"><input type="checkbox" id="motionToggle"><span class="switch-label">减弱动效</span></label>
+    </div>
+  </div>
+</aside>
+
+<!-- 本轮总结 -->
+<div class="overlay-backdrop" id="summaryBackdrop" hidden></div>
+<div class="overlay" id="summaryBox" hidden>
+  <div class="overlay-card" id="summaryCard">
+    <div class="summary-emoji" id="summaryEmoji">🎉</div>
+    <div class="summary-title" id="summaryTitle">本轮完成！</div>
+    <div class="summary-stats" id="summaryStats"></div>
+    <div class="summary-wrong" id="summaryWrongBox" hidden>
+      <div class="panel-title">❌ 本轮不认识</div>
+      <div class="wrong-list" id="summaryWrongList"></div>
+    </div>
+    <div class="overlay-actions">
+      <button class="primary-btn" id="summaryResumeBtn" hidden>⏸ 继续本轮</button>
+      <button class="primary-btn" id="summaryRetryBtn">🔄 只练本轮不认识</button>
+      <button class="ghost-btn" id="summaryCloseBtn">结束本轮</button>
+    </div>
+  </div>
+</div>
+
+<!-- 帮助 -->
+<div class="overlay-backdrop" id="helpBackdrop" hidden></div>
+<div class="overlay" id="helpBox" hidden>
+  <div class="overlay-card">
+    <div class="summary-title">❓ 使用帮助</div>
+    <ul class="help-list">
+      <li><b>抽卡复习</b>：左侧选章节/类型 → 点「🎴 开始学习」；卡片正面为英文，点击卡片或按空格翻面看中文。</li>
+      <li><b>判级</b>：「✅ 认识」连续 2 次即标记为已掌握；「❌ 不认识」的卡会在本轮稍后再次出现（最多 2 次）。</li>
+      <li><b>收藏</b>：点 ⭐ 收藏（快捷键 S），顶栏 ⭐ 可查看收藏夹并直接开一轮只学收藏。</li>
+      <li><b>快捷键</b>：空格/回车 翻面 · ←/1 不认识 · →/2 认识 · S 收藏 · Esc 结束本轮 · ? 帮助。</li>
+      <li><b>公式</b>：公式卡正面为公式本体 + 英文名，翻面后中文解释下方再次给出公式。</li>
+      <li><b>进度备份</b>：统计页可导出/导入进度 JSON，换设备不丢收藏。</li>
+    </ul>
+    <div class="overlay-actions">
+      <button class="primary-btn" data-close="helpBox">知道啦</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- 数据加载顺序: manifest → 公式注册表 → 卡片 → 逻辑 -->
+<script src="data/manifest.js"></script>
+<script src="data/formulas-absorption.js"></script>
+<script src="data/formulas-drying.js"></script>
+<script src="data/formulas-fluid.js"></script>
+<script src="data/formulas-distillation.js"></script>
+<script src="data/cards-absorption.js"></script>
+<script src="data/cards-drying.js"></script>
+<script src="data/cards-fluid.js"></script>
+<script src="data/cards-distillation.js"></script>
+<script src="js/state.js"></script>
+<script src="js/validate.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
